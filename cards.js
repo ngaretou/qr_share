@@ -7,7 +7,7 @@ const pageTitle = "qr.sng.al";
 const includeAboutButton = true;
 
 // an optional version that goes in the drawer footer; if you will not use version numbers, just make this 'const version = "0.0.0";' and it will not show
-const version = "1.0.1";
+const version = "1.0.2";
 
 // Delete these cards and add in your info in the same format.
 // if your link is over 25 characters, no problem, it will be truncated in the display so it will look nice

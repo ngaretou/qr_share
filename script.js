@@ -88,12 +88,14 @@ const themeIcon = document.getElementById("theme-icon");
 // However, standard practice is safe. script.js is at end of body in index.html.
 if (themeIcon) {
   if (isDark) {
-    document.documentElement.className = "theme-dark";
+    document.documentElement.classList.remove("theme-light");
+    document.documentElement.classList.add("theme-dark");
     themeIcon.innerText = "mode_night";
     themeIcon.classList.remove("light-icon");
     themeIcon.classList.add("dark-icon");
   } else {
-    document.documentElement.className = "theme-light";
+    document.documentElement.classList.remove("theme-dark");
+    document.documentElement.classList.add("theme-light");
     themeIcon.innerText = "light_mode";
     themeIcon.classList.remove("dark-icon");
     themeIcon.classList.add("light-icon");
@@ -103,7 +105,8 @@ if (themeIcon) {
 function switchTheme() {
   isDark = !isDark;
   const themeClass = isDark ? "theme-dark" : "theme-light";
-  document.documentElement.className = themeClass;
+  document.documentElement.classList.remove("theme-light", "theme-dark");
+  document.documentElement.classList.add(themeClass);
   window.localStorage.setItem("active-theme", themeClass);
 
   const icon = document.getElementById("theme-icon");
@@ -306,6 +309,43 @@ document.addEventListener("keydown", (event) => {
 });
 
 // Prevent flash of unstyled content
-document.fonts.ready.then(() => {
-  document.documentElement.style.opacity = "1";
-});
+function waitForImages() {
+  const imgs = Array.from(document.querySelectorAll(".carousel-cards img"));
+  return Promise.all(
+    imgs.map((img) => {
+      if (img.complete) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        img.addEventListener("load", resolve, { once: true });
+        img.addEventListener("error", resolve, { once: true });
+      });
+    })
+  );
+}
+
+function waitForFonts() {
+  if (!document.fonts) {
+    return Promise.resolve();
+  }
+  return Promise.allSettled([
+    document.fonts.load('24px "Material Icons"'),
+    document.fonts.load('16px "Poppins"'),
+  ]).then(() => document.fonts.ready);
+}
+
+function revealApp() {
+  document.documentElement.classList.add("app-ready");
+  const loader = document.getElementById("app-loader");
+  if (loader) {
+    setTimeout(() => loader.remove(), 400);
+  }
+}
+
+const assetsReady = Promise.resolve(window.__cssReady).then(() =>
+  Promise.all([waitForFonts(), waitForImages()])
+);
+
+const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 8000));
+
+Promise.race([assetsReady, safetyTimeout]).then(revealApp);
