@@ -44,6 +44,16 @@ const cards = [
     link: "https://sng.al/yn",
   },
   {
+    title: "Sax ci Moom",
+    image: "images/qr-code-sax.png",
+    link: "https://sng.al/sax",
+  },
+  {
+    title: "Ay Kàrt",
+    image: "images/qr-code-kart.png",
+    link: "https://kaddugyalla.com/kart/",
+  },
+  {
     title: "qr.sng.al",
     image: "images/qr-sng-al.png",
     link: "https://qr.sng.al",
